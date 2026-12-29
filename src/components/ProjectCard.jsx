@@ -1,129 +1,123 @@
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { useInView } from '../hooks/useInView';
+import { categoryLabels } from '../data/projects';
+import { linkIcon } from '../utils/linkIcon';
 
-const ProjectCard = ({ project, index }) => {
-  const isEven = index % 2 === 0;
-  const cardRef = useRef(null);
-  const [isVisible, setIsVisible] = useState(false);
+const CardVideo = ({ project }) => {
+  const videoRef = useRef(null);
+  const [wrapRef, inView] = useInView({ threshold: 0.3, once: false });
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.unobserve(entry.target);
-        }
-      },
-      { threshold: 0.2 }
-    );
-
-    if (cardRef.current) {
-      observer.observe(cardRef.current);
+    const v = videoRef.current;
+    if (!v) return;
+    v.playbackRate = project.videoSpeed || 1;
+    if (inView) {
+      v.play().catch(() => {});
+    } else {
+      v.pause();
     }
-
-    return () => {
-      if (cardRef.current) {
-        observer.unobserve(cardRef.current);
-      }
-    };
-  }, []);
+  }, [inView, project.videoSpeed]);
 
   return (
-    <div 
-      ref={cardRef}
-      className={`glass-panel reveal ${isVisible ? 'active' : ''} ${isEven ? 'project-card-row' : 'project-card-reverse'}`} 
-      style={styles.card}
-    >
-      <div className="project-card-image" style={styles.imageContainer}>
-        <img src={project.image} alt={project.title} style={styles.image} loading="lazy" />
-      </div>
-      <div className="project-card-content" style={styles.content}>
-        <div>
-          <span style={styles.type}>{project.type}</span>
-          <h3 style={styles.title}>{project.title}</h3>
-          <p style={styles.description}>{project.shortDescription}</p>
-        </div>
-        
-        <div style={styles.tags}>
-          {project.tags.map(tag => (
-            <span key={tag} style={styles.tag}>{tag}</span>
-          ))}
-        </div>
-        
-        <Link to={`/project/${project.id}`} className="btn btn-outline" style={styles.link}>
-          View Details <ArrowRight size={16} />
-        </Link>
-      </div>
+    <div ref={wrapRef} className="project-card__video">
+      <video
+        ref={videoRef}
+        src={project.video}
+        poster={project.image}
+        muted
+        loop
+        playsInline
+        preload="none"
+        onLoadedMetadata={(e) => {
+          e.currentTarget.playbackRate = project.videoSpeed || 1;
+        }}
+      />
     </div>
   );
 };
 
-const styles = {
-  card: {
-    display: 'flex',
-    overflow: 'hidden',
-    minHeight: '400px',
-    marginBottom: '4rem',
-  },
-  imageContainer: {
-    flex: '1 1 50%',
-    backgroundColor: '#0b0f19',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRight: '2px solid var(--glass-border)',
-    borderLeft: 'none',
-  },
-  image: {
-    width: '100%',
-    height: '100%',
-    objectFit: 'contain',
-    transition: 'transform 0.5s ease',
-  },
-  content: {
-    flex: '1 1 50%',
-    padding: '4rem',
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'space-between',
-    gap: '2rem',
-  },
-  type: {
-    display: 'inline-block',
-    color: 'var(--accent-color)',
-    fontSize: '0.9rem',
-    fontWeight: 700,
-    textTransform: 'uppercase',
-    letterSpacing: '1px',
-    marginBottom: '1rem',
-  },
-  title: {
-    fontSize: '2.5rem',
-    marginBottom: '1.5rem',
-  },
-  description: {
-    color: 'var(--text-secondary)',
-    fontSize: '1.2rem',
-    lineHeight: 1.8,
-  },
-  tags: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: '0.75rem',
-  },
-  tag: {
-    background: 'rgba(255, 255, 255, 0.05)',
-    padding: '0.5rem 1rem',
-    borderRadius: '20px',
-    fontSize: '0.9rem',
-    fontWeight: 500,
-    color: 'var(--text-secondary)',
-    border: '2px solid var(--glass-border)',
-  },
-  link: {
-    alignSelf: 'flex-start',
-  }
+const ProjectCard = ({ project, reverse }) => {
+  const [ref, visible] = useInView({ threshold: 0.1 });
+  const primaryLink = project.links.find((l) => l.primary) || project.links[0];
+
+  const mediaClass = [
+    'project-card__media',
+    project.imageFit === 'contain' ? 'project-card__media--contain' : '',
+    project.backdrop ? 'project-card__media--layered' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  return (
+    <article
+      ref={ref}
+      id={`project-${project.id}`}
+      className={`project-card reveal ${visible ? 'is-visible' : ''} ${reverse ? 'project-card--reverse' : ''}`}
+      aria-labelledby={`t-${project.id}`}
+    >
+      <Link
+        to={`/project/${project.id}`}
+        className={mediaClass}
+        aria-label={`${project.title} details`}
+        tabIndex={-1}
+      >
+        {project.video ? (
+          <CardVideo project={project} />
+        ) : project.backdrop ? (
+          <>
+            <img src={project.backdrop} alt="" className="layered-bg" loading="lazy" />
+            <img src={project.image} alt={`${project.title} cover art`} className="layered-fg" loading="lazy" />
+          </>
+        ) : (
+          <img src={project.image} alt={`${project.title} preview`} loading="lazy" />
+        )}
+      </Link>
+
+      <div className="project-card__body">
+        <div className="project-card__meta">
+          <span className="project-card__index">{project.index}</span>
+          <span>/</span>
+          <span>{categoryLabels[project.category]}</span>
+          <span>·</span>
+          <span>{project.year}</span>
+          {project.isNew && <span className="new-pill">New</span>}
+        </div>
+
+        <h3 id={`t-${project.id}`} className="project-card__title">
+          <Link to={`/project/${project.id}`}>{project.title}</Link>
+        </h3>
+
+        <p className="project-card__desc">{project.shortDescription}</p>
+
+        <div className="tag-list">
+          {project.tags.map((t) => (
+            <span className="tag" key={t}>
+              {t}
+            </span>
+          ))}
+        </div>
+
+        <div className="project-card__actions">
+          <Link to={`/project/${project.id}`} className="btn btn-primary btn-sm">
+            View details <ArrowRight size={15} className="icon-shift" />
+          </Link>
+          {primaryLink && (
+            <a
+              href={primaryLink.url}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-outline btn-sm"
+            >
+              {linkIcon(primaryLink.kind, 15)} {primaryLink.text}{' '}
+              <ArrowUpRight size={14} className="icon-shift-up" />
+            </a>
+          )}
+        </div>
+      </div>
+    </article>
+  );
 };
 
 export default ProjectCard;

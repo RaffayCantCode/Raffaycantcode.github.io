@@ -1,281 +1,269 @@
+import { useEffect, useRef, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, ExternalLink, CheckCircle } from 'lucide-react';
-import { projects } from '../data/projects';
-import { useEffect, useRef } from 'react';
+import { ArrowLeft, ArrowRight, Gauge, Maximize2 } from 'lucide-react';
+import { projects, categoryLabels } from '../data/projects';
+import ExternalButton from '../components/ExternalButton';
+import LightboxModal from '../components/LightboxModal';
 
-const ProjectDetail = () => {
-  const { id } = useParams();
-  const project = projects.find(p => p.id === id);
+const CaseMedia = ({ project }) => {
   const videoRef = useRef(null);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [id]);
-
-  useEffect(() => {
-    if (videoRef.current && project?.video) {
-      videoRef.current.playbackRate = project.videoSpeed || 1.0;
-    }
+    if (videoRef.current) videoRef.current.playbackRate = project.videoSpeed || 1;
   }, [project]);
 
-  if (!project) {
+  if (project.video) {
     return (
-      <div className="section container" style={styles.notFound}>
-        <h2>Project not found</h2>
-        <Link to="/" className="btn btn-primary" style={{ marginTop: '2rem' }}>
-          Return Home
-        </Link>
+      <div className="case__media">
+        <video
+          ref={videoRef}
+          src={project.video}
+          poster={project.image}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="metadata"
+          onCanPlay={(e) => {
+            e.currentTarget.playbackRate = project.videoSpeed || 1;
+          }}
+        />
+        {project.videoSpeed && project.videoSpeed !== 1 && (
+          <span className="case__video-badge">
+            <Gauge size={13} /> {project.videoSpeed}× gameplay
+          </span>
+        )}
+      </div>
+    );
+  }
+
+  if (project.backdrop) {
+    return (
+      <div className="case__media case__media--layered">
+        <img className="case__backdrop" src={project.backdrop} alt="" />
+        <img className="case__cover" src={project.image} alt={`${project.title} cover art`} />
       </div>
     );
   }
 
   return (
-    <article className="animate-fade-in">
-      <div style={styles.heroWrapper}>
-        {project.video ? (
-          <video 
-            ref={videoRef}
-            src={project.video} 
-            poster={project.image}
-            preload="auto"
-            autoPlay 
-            loop 
-            muted 
-            playsInline
-            onCanPlay={(e) => { 
-              e.target.playbackRate = project.videoSpeed || 1.0; 
-              e.target.play().catch(err => console.log('Autoplay prevented:', err));
-            }}
-            style={styles.heroVideoBg}
-          />
-        ) : (
-          <div style={{...styles.heroBg, backgroundImage: `url(${project.image})`}}></div>
-        )}
-        <div className="container" style={styles.heroContent}>
-          <Link to="/#projects" style={styles.backLink}>
-            <ArrowLeft size={20} /> Back to Projects
-          </Link>
-          <span style={styles.type}>{project.type}</span>
-          <h1 style={styles.title}>{project.title}</h1>
-          <div style={styles.tags}>
-            {project.tags.map(tag => (
-              <span key={tag} style={styles.tag}>{tag}</span>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="container section contentGrid" style={styles.contentGrid}>
-        <div style={styles.mainContent}>
-          <div className="glass-panel" style={styles.panel}>
-            <h2 style={styles.sectionTitle}>Overview</h2>
-            <p style={styles.text} dangerouslySetInnerHTML={{ __html: project.details }}></p>
-          </div>
-
-          <div className="glass-panel delay-100" style={styles.panel}>
-            <h2 style={styles.sectionTitle}>My Contributions</h2>
-            <ul style={styles.list}>
-              {project.contributions.map((contribution, idx) => (
-                <li key={idx} style={styles.listItem}>
-                  <CheckCircle size={20} color="var(--accent-color)" style={styles.listIcon} />
-                  <span>{contribution}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {project.extraImages && project.extraImages.length > 0 && (
-            <div className="glass-panel delay-200" style={styles.panel}>
-              <h2 style={styles.sectionTitle}>Gallery</h2>
-              <div style={styles.galleryGrid}>
-                {project.extraImages.map((img, idx) => (
-                  <img key={idx} src={img} alt={`${project.title} screenshot ${idx + 1}`} style={styles.galleryImage} loading="lazy" />
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-
-        <aside style={styles.sidebar}>
-          <div className="glass-panel delay-200" style={styles.panel}>
-            <h3 style={styles.sidebarTitle}>Project Links</h3>
-            <div style={styles.linksWrapper}>
-              {project.links.map((link, idx) => (
-                <a 
-                  key={idx} 
-                  href={link.url} 
-                  target="_blank" 
-                  rel="noreferrer" 
-                  className={`btn ${link.primary ? 'btn-primary' : 'btn-outline'}`}
-                  style={{ width: '100%', justifyContent: 'center' }}
-                >
-                  {link.text} <ExternalLink size={16} />
-                </a>
-              ))}
-            </div>
-          </div>
-        </aside>
-      </div>
-    </article>
+    <div className={`case__media ${project.imageFit === 'contain' ? 'case__media--contain' : ''}`}>
+      <img src={project.image} alt={`${project.title} preview`} />
+    </div>
   );
 };
 
-const styles = {
-  notFound: {
-    minHeight: '60vh',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  heroWrapper: {
-    position: 'relative',
-    paddingTop: '8rem',
-    paddingBottom: '4rem',
-    minHeight: '60vh',
-    display: 'flex',
-    alignItems: 'flex-end',
-    overflow: 'hidden',
-    borderBottom: '1px solid var(--glass-border)',
-  },
-  heroBg: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundSize: 'cover',
-    backgroundPosition: 'center',
-    opacity: 0.15,
-    filter: 'blur(8px)',
-    zIndex: -1,
-  },
-  heroVideoBg: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: '100%',
-    height: '100%',
-    objectFit: 'cover',
-    opacity: 0.4,
-    zIndex: -1,
-  },
-  heroContent: {
-    position: 'relative',
-    zIndex: 1,
-    width: '100%',
-  },
-  backLink: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '0.5rem',
-    color: 'var(--text-secondary)',
-    marginBottom: '2rem',
-    fontWeight: 500,
-    padding: '0.5rem 0',
-  },
-  type: {
-    display: 'block',
-    color: 'var(--accent-color)',
-    fontWeight: 600,
-    textTransform: 'uppercase',
-    letterSpacing: '2px',
-    marginBottom: '1rem',
-  },
-  title: {
-    fontSize: '3.5rem',
-    marginBottom: '1.5rem',
-  },
-  tags: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: '0.75rem',
-  },
-  tag: {
-    background: 'rgba(255, 255, 255, 0.05)',
-    padding: '0.5rem 1rem',
-    borderRadius: '20px',
-    fontSize: '0.9rem',
-    color: 'var(--text-secondary)',
-    border: '1px solid var(--glass-border)',
-  },
-  contentGrid: {
-    display: 'grid',
-    gridTemplateColumns: '2fr 1fr',
-    gap: '2rem',
-    alignItems: 'start',
-  },
-  mainContent: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '2rem',
-  },
-  panel: {
-    padding: '2.5rem',
-  },
-  sectionTitle: {
-    fontSize: '1.75rem',
-    marginBottom: '1.5rem',
-    borderBottom: '1px solid var(--glass-border)',
-    paddingBottom: '1rem',
-  },
-  text: {
-    color: 'var(--text-secondary)',
-    fontSize: '1.1rem',
-    lineHeight: 1.8,
-  },
-  list: {
-    listStyle: 'none',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '1rem',
-  },
-  listItem: {
-    display: 'flex',
-    alignItems: 'flex-start',
-    gap: '1rem',
-    color: 'var(--text-secondary)',
-    fontSize: '1.1rem',
-    lineHeight: 1.6,
-  },
-  listIcon: {
-    flexShrink: 0,
-    marginTop: '0.2rem',
-  },
-  sidebar: {
-    position: 'sticky',
-    top: '6rem',
-  },
-  sidebarTitle: {
-    fontSize: '1.25rem',
-    marginBottom: '1.5rem',
-  },
-  linksWrapper: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '1rem',
-  },
-  galleryGrid: {
-    display: 'grid',
-    gridTemplateColumns: '1fr',
-    gap: '1.5rem',
-    marginTop: '1rem',
-  },
-  galleryImage: {
-    width: '100%',
-    borderRadius: '8px',
-    border: '1px solid var(--glass-border)',
-  }
-};
+const ProjectDetail = () => {
+  const { id } = useParams();
+  const idx = projects.findIndex((p) => p.id === id);
+  const project = projects[idx];
+  const [lightbox, setLightbox] = useState(null);
 
-// Add responsive styles directly in component or index.css
-// For simplicity in React inline styles, simple grid fallbacks can be handled in global css
-const responsiveStyles = `
-  @media (max-width: 768px) {
-    .contentGrid {
-      grid-template-columns: 1fr !important;
-    }
+  useEffect(() => {
+    document.title = project
+      ? `${project.title} — Muhammad Raffay Asif`
+      : 'Project not found — Muhammad Raffay Asif';
+    return () => {
+      document.title = 'Muhammad Raffay Asif — Game Developer';
+    };
+  }, [project]);
+
+  if (!project) {
+    return (
+      <div className="container not-found">
+        <span className="eyebrow">404</span>
+        <h1>Not found.</h1>
+        <p className="section-lead">That project doesn&apos;t exist.</p>
+        <Link to="/#projects" className="btn btn-primary">
+          <ArrowLeft size={16} /> Back to projects
+        </Link>
+      </div>
+    );
   }
-`;
+
+  const prev = projects[(idx - 1 + projects.length) % projects.length];
+  const next = projects[(idx + 1) % projects.length];
+  const gallery = project.extraImages || [];
+
+  return (
+    <article className="case">
+      <div className="container">
+        <div className="case__topbar fade-up">
+          <Link to="/#projects" className="back-link">
+            <ArrowLeft size={17} /> All projects
+          </Link>
+          <span className="case__counter">
+            <b>{project.index}</b> / {String(projects.length).padStart(2, '0')}
+          </span>
+        </div>
+
+        <header className="case__header">
+          <div className="fade-up delay-1">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+              <span className="eyebrow" style={{ marginBottom: 0 }}>
+                {categoryLabels[project.category]} · {project.year}
+              </span>
+              {project.isNew && <span className="new-pill">New</span>}
+            </div>
+            <h1 className="case__title">{project.title}</h1>
+            <p className="case__type">{project.type}</p>
+          </div>
+
+          <div className="case__header-side fade-up delay-2">
+            <div className="tag-list">
+              {project.tags.map((t) => (
+                <span key={t} className="tag">
+                  {t}
+                </span>
+              ))}
+            </div>
+            <div className="case__links">
+              {project.links.map((l) => (
+                <ExternalButton key={l.url} link={l} />
+              ))}
+            </div>
+          </div>
+        </header>
+
+        <div className="fade-up delay-3">
+          <CaseMedia project={project} />
+        </div>
+
+        <div className="case__body">
+          <div className="case__main">
+            <section className="case__block">
+              <h2>
+                <span className="mono">01</span> Overview
+              </h2>
+              <p>{project.description}</p>
+              {project.details.summary.map((para) => (
+                <p key={para.slice(0, 24)}>{para}</p>
+              ))}
+              {project.details.highlight && <p className="callout">{project.details.highlight}</p>}
+            </section>
+
+            <section className="case__block">
+              <h2>
+                <span className="mono">02</span> What I built
+              </h2>
+              <ol className="numbered">
+                {project.contributions.map((c) => (
+                  <li key={c}>
+                    <span>{c}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
+            {project.controls && (
+              <section className="case__block">
+                <h2>
+                  <span className="mono">03</span> Controls
+                </h2>
+                <dl className="controls-table">
+                  {project.controls.map((c) => (
+                    <div key={c.action}>
+                      <dt>{c.action}</dt>
+                      <dd>{c.input}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )}
+
+            {gallery.length > 0 && (
+              <section className="case__block">
+                <h2>
+                  <span className="mono">{project.controls ? '04' : '03'}</span> Gallery
+                </h2>
+                <div className="gallery">
+                  {gallery.map((img, i) => (
+                    <button
+                      key={img}
+                      type="button"
+                      className="gallery__item"
+                      onClick={() => setLightbox(i)}
+                      aria-label={`Open screenshot ${i + 1}`}
+                    >
+                      <img src={img} alt={`${project.title} screenshot ${i + 1}`} loading="lazy" />
+                      <span className="gallery__zoom" aria-hidden="true">
+                        <Maximize2 size={13} />
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+
+          <aside className="case__aside">
+            <div className="side-card">
+              <h3>Details</h3>
+              <dl>
+                {(project.highlights || []).map((h) => (
+                  <div key={h.label}>
+                    <dt>{h.label}</dt>
+                    <dd>{h.value}</dd>
+                  </div>
+                ))}
+                <div>
+                  <dt>Category</dt>
+                  <dd>{categoryLabels[project.category]}</dd>
+                </div>
+                <div>
+                  <dt>Year</dt>
+                  <dd>{project.year}</dd>
+                </div>
+                <div>
+                  <dt>Status</dt>
+                  <dd>{project.status}</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div className="side-card">
+              <h3>Links</h3>
+              <div className="side-card__links">
+                {project.links.map((l) => (
+                  <ExternalButton key={l.url} link={l} block />
+                ))}
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <nav className="pager" aria-label="More projects">
+          <Link to={`/project/${prev.id}`} className="pager__card">
+            <span className="pager__label">
+              <ArrowLeft size={13} /> Previous · {prev.index}
+            </span>
+            <span className="pager__title">{prev.title}</span>
+          </Link>
+          <span className="pager__dots" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          <Link to={`/project/${next.id}`} className="pager__card pager__card--next">
+            <span className="pager__label">
+              Next · {next.index} <ArrowRight size={13} />
+            </span>
+            <span className="pager__title">{next.title}</span>
+          </Link>
+        </nav>
+      </div>
+
+      {lightbox !== null && (
+        <LightboxModal
+          images={gallery}
+          index={lightbox}
+          onChange={setLightbox}
+          onClose={() => setLightbox(null)}
+          title={project.title}
+        />
+      )}
+    </article>
+  );
+};
 
 export default ProjectDetail;

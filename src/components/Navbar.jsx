@@ -1,63 +1,108 @@
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
+import { profile } from '../data/profile';
+
+const sections = [
+  { id: 'projects', label: 'Projects' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'contact', label: 'Contact' },
+];
 
 const Navbar = () => {
-  const location = useLocation();
-  const isHome = location.pathname === '/';
+  const { pathname } = useLocation();
+  const isHome = pathname === '/';
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState('');
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!isHome) {
+      setActive('');
+      return undefined;
+    }
+    const els = sections.map((s) => document.getElementById(s.id)).filter(Boolean);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    els.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [isHome]);
+
+  const href = (id) => (isHome ? `#${id}` : `/#${id}`);
+  const renderLink = (id, className, children) =>
+    isHome ? (
+      <a key={id} href={href(id)} className={className} onClick={() => setOpen(false)}>
+        {children}
+      </a>
+    ) : (
+      <Link key={id} to={href(id)} className={className} onClick={() => setOpen(false)}>
+        {children}
+      </Link>
+    );
 
   return (
-    <header style={styles.header}>
-      <div className="container" style={styles.navContainer}>
-        <Link to="/" style={styles.brand}>
-          Raffay Asif
+    <header className={`nav ${scrolled ? 'is-scrolled' : ''} ${open ? 'is-open' : ''}`}>
+      <div className="container nav__inner">
+        <Link to="/" className="nav__brand" aria-label={`${profile.shortName} — home`}>
+          <span className="nav__dot" aria-hidden="true" />
+          {profile.shortName}
         </Link>
-        <nav style={styles.nav}>
-          {isHome ? (
-            <>
-              <a href="#projects" style={styles.link}>Projects</a>
-              <a href="#skills" style={styles.link}>Skills</a>
-              <a href="#contact" style={styles.link}>Contact</a>
-            </>
-          ) : (
-            <Link to="/" style={styles.link}>Back to Home</Link>
+
+        <nav className="nav__links" aria-label="Main">
+          {sections.map((s) =>
+            renderLink(s.id, `nav__link ${active === s.id ? 'is-active' : ''}`, s.label)
           )}
         </nav>
+
+        <button
+          type="button"
+          className="nav__toggle"
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+        >
+          {open ? <X size={20} /> : <Menu size={20} />}
+        </button>
+      </div>
+
+      <div className="nav__mobile" aria-hidden={!open}>
+        {sections.map((s, i) =>
+          renderLink(
+            s.id,
+            undefined,
+            <>
+              {s.label} <span>0{i + 1}</span>
+            </>
+          )
+        )}
       </div>
     </header>
   );
-};
-
-const styles = {
-  header: {
-    position: 'fixed',
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 100,
-    background: 'rgba(11, 15, 25, 0.8)',
-    backdropFilter: 'blur(12px)',
-    borderBottom: '1px solid var(--glass-border)',
-    padding: '1rem 0'
-  },
-  navContainer: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center'
-  },
-  brand: {
-    fontFamily: 'Outfit, sans-serif',
-    fontWeight: 700,
-    fontSize: '1.5rem',
-    color: 'var(--text-primary)',
-  },
-  nav: {
-    display: 'flex',
-    gap: '2rem'
-  },
-  link: {
-    color: 'var(--text-secondary)',
-    fontWeight: 500,
-    fontSize: '0.95rem'
-  }
 };
 
 export default Navbar;

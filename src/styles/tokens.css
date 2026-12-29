@@ -1,0 +1,52 @@
+:root {
+  /* Core Palette (user-specified) */
+  --mist: #E4EEEA;
+  --sage: #A9CDB8;
+  --teal: #3E8E7E;
+  --pine: #123B36;
+
+  /* Derived Surfaces & Tints (strictly harmonized to the 4 palette stops) */
+  --bg-base: var(--mist);
+  --bg-surface: #EDF4F1;
+  --bg-surface-alt: #D8E6DF;
+  --bg-dark: var(--pine);
+  --bg-dark-card: #174640;
+
+  /* Text */
+  --ink: var(--pine);
+  --ink-secondary: #2F5953;
+  --ink-muted: #527972;
+
+  --on-dark: var(--mist);
+  --on-dark-secondary: #C5DDD2;
+  --on-dark-muted: var(--sage);
+
+  /* Borders */
+  --line: rgba(18, 59, 54, 0.14);
+  --line-strong: rgba(18, 59, 54, 0.28);
+  --line-on-dark: rgba(228, 238, 234, 0.16);
+  --line-on-dark-strong: rgba(169, 205, 184, 0.35);
+
+  /* Dotted Path */
+  --dot-idle: var(--sage);
+  --dot-active: var(--teal);
+
+  /* Typography */
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Layout */
+  --container-max: 1120px;
+  --nav-h: 72px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --fast: 180ms;
+  --base: 300ms;
+  --reveal: 650ms;
+}
