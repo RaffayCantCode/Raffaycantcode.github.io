@@ -76,16 +76,16 @@ const ProjectDetail = () => {
       if (project.id === 'riko-ai') unlock('MEET_RIKO');
     }
     return () => {
-      document.title = 'Muhammad Raffay Asif — Games, Local AI & Web Software';
+      document.title = 'Muhammad Raffay Asif — Game Developer & Software / AI Engineer';
     };
   }, [project, unlock]);
 
   if (!project) {
     return (
       <div className="container not-found">
-        <p className="not-found__code">ERR // 404</p>
-        <h1>Entry not found.</h1>
-        <p className="section-lead">That project ID is missing from the archive.</p>
+        <p className="not-found__code">404</p>
+        <h1>Project not found.</h1>
+        <p className="section-lead">That project doesn&apos;t exist in the archive.</p>
         <Link to="/projects" className="arcade-btn arcade-btn--primary">
           <ArrowLeft size={16} /> View All Projects
         </Link>
@@ -97,43 +97,129 @@ const ProjectDetail = () => {
   const prev = projects[(idx - 1 + projects.length) % projects.length];
   const next = projects[(idx + 1) % projects.length];
   const gallery = (project.extraImages || []).map(normalize);
-  let n = 2;
-  const num = () => String(++n).padStart(2, '0');
+
+  const specs = [
+    ...(project.highlights || []).slice(0, 3),
+    { label: 'Status', value: project.status },
+  ];
 
   return (
     <article className={`case tone-${cart.tone}`}>
-      <div className="container">
+      <div className="container case__container">
         <div className="case__topbar fade-up">
           <Link to="/projects" className="back-link" onClick={sfx.click}>
-            <ArrowLeft size={16} /> ALL PROJECTS
+            <ArrowLeft size={16} /> All Projects
           </Link>
           <span className="case__counter">
-            CAT-<b>{project.index}</b> / {String(projects.length).padStart(2, '0')}
+            <b>{project.index}</b> / {String(projects.length).padStart(2, '0')}
           </span>
         </div>
 
-        <header className="case__header">
-          <div className="fade-up delay-1">
-            <div className="case__eyebrow-row">
-              <span className={`cart-code tone-${cart.tone}`}>{cart.code}</span>
-              <span className="case__cat-meta">
-                {categoryLabels[project.category]} · {project.year}
+        <header className="case__header-simple fade-up delay-1">
+          <div className="case__eyebrow-row">
+            <span className="case__cat-meta">
+              {categoryLabels[project.category]} · {project.year}
+            </span>
+            {project.inDevelopment && (
+              <span className="present-pill" title="Currently in active development">
+                <i className="present-dot" aria-hidden="true" /> PRESENT
               </span>
-              {project.inDevelopment && (
-                <span className="present-pill" title="Currently in active development">
-                  <i className="present-dot" aria-hidden="true" /> PRESENT · ACTIVE DEV
-                </span>
-              )}
-              {project.isNew && <span className="stamp-inline">NEW RELEASE</span>}
-            </div>
-            <h1 className="case__title">
-              {project.logo && <img src={project.logo} alt="" className="case__logo is-pixel" />}
-              {project.title}
-            </h1>
-            <p className="case__type">{project.type}</p>
+            )}
           </div>
 
-          <div className="case__header-side fade-up delay-2">
+          <h1 className="case__title">
+            {project.logo && <img src={project.logo} alt="" className="case__logo is-pixel" />}
+            {project.title}
+          </h1>
+          <p className="case__type">{project.type}</p>
+
+          <div className="case__links">
+            {project.links.map((l) => (
+              <ExternalButton key={l.url} link={l} />
+            ))}
+          </div>
+        </header>
+
+        <div className="fade-up delay-2">
+          <CaseMedia project={project} />
+        </div>
+
+        <dl className="case__specs fade-up delay-2">
+          {specs.map((s) => (
+            <div key={s.label}>
+              <dt>{s.label}</dt>
+              <dd>{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="case__content">
+          <section className="case__block">
+            <h2>Overview</h2>
+            <p>{project.description}</p>
+            {project.details.summary.map((para) => (
+              <p key={para.slice(0, 24)}>{para}</p>
+            ))}
+            {project.details.highlight && <p className="callout">{project.details.highlight}</p>}
+          </section>
+
+          <section className="case__block">
+            <h2>What I Built</h2>
+            <ul className="case__bullets">
+              {project.contributions.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+          </section>
+
+          {project.controls && (
+            <section className="case__block">
+              <h2>Controls</h2>
+              <dl className="controls-table">
+                {project.controls.map((c) => (
+                  <div key={c.action}>
+                    <dt>{c.action}</dt>
+                    <dd>{c.input}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+
+          {gallery.length > 0 && (
+            <section className="case__block">
+              <h2>Gallery</h2>
+              <div className="gallery">
+                {gallery.map((img, i) => (
+                  <figure key={img.src + i} className="gallery__fig">
+                    <button
+                      type="button"
+                      className="gallery__item crt-frame"
+                      onClick={() => {
+                        sfx.click();
+                        setLightbox(i);
+                      }}
+                      aria-label={`Open ${img.caption || `screenshot ${i + 1}`}`}
+                    >
+                      <img
+                        src={img.src}
+                        alt={img.caption || `${project.title} screenshot ${i + 1}`}
+                        loading="lazy"
+                        className={project.pixelArt ? 'is-pixel' : ''}
+                      />
+                      <span className="gallery__zoom" aria-hidden="true">
+                        <Maximize2 size={13} />
+                      </span>
+                    </button>
+                    {img.caption && <figcaption>{img.caption}</figcaption>}
+                  </figure>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <section className="case__block">
+            <h2>Tech Stack</h2>
             <div className="tag-list">
               {project.tags.map((t) => (
                 <span key={t} className="tag">
@@ -141,141 +227,19 @@ const ProjectDetail = () => {
                 </span>
               ))}
             </div>
-            <div className="case__links">
-              {project.links.map((l) => (
-                <ExternalButton key={l.url} link={l} />
-              ))}
-            </div>
-          </div>
-        </header>
-
-        <div className="fade-up delay-3">
-          <CaseMedia project={project} />
-        </div>
-
-        <div className="case__body">
-          <div className="case__main">
-            <section className="case__block">
-              <h2>
-                <span className="case__num">01</span> Overview
-              </h2>
-              <p>{project.description}</p>
-              {project.details.summary.map((para) => (
-                <p key={para.slice(0, 24)}>{para}</p>
-              ))}
-              {project.details.highlight && <p className="callout">{project.details.highlight}</p>}
-            </section>
-
-            <section className="case__block">
-              <h2>
-                <span className="case__num">02</span> Engineering &amp; Architecture
-              </h2>
-              <ol className="numbered">
-                {project.contributions.map((c) => (
-                  <li key={c}>
-                    <span>{c}</span>
-                  </li>
-                ))}
-              </ol>
-            </section>
-
-            {project.controls && (
-              <section className="case__block">
-                <h2>
-                  <span className="case__num">{num()}</span> Controls &amp; Bindings
-                </h2>
-                <dl className="controls-table">
-                  {project.controls.map((c) => (
-                    <div key={c.action}>
-                      <dt>{c.action}</dt>
-                      <dd>{c.input}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
-            )}
-
-            {gallery.length > 0 && (
-              <section className="case__block">
-                <h2>
-                  <span className="case__num">{num()}</span> Media Captures
-                </h2>
-                <div className={`gallery ${gallery.some((g) => g.caption) ? 'gallery--captioned' : ''}`}>
-                  {gallery.map((img, i) => (
-                    <figure key={img.src + i} className="gallery__fig">
-                      <button
-                        type="button"
-                        className="gallery__item crt-frame"
-                        onClick={() => {
-                          sfx.click();
-                          setLightbox(i);
-                        }}
-                        aria-label={`Open ${img.caption || `screenshot ${i + 1}`}`}
-                      >
-                        <img
-                          src={img.src}
-                          alt={img.caption || `${project.title} screenshot ${i + 1}`}
-                          loading="lazy"
-                          className={project.pixelArt ? 'is-pixel' : ''}
-                        />
-                        <span className="gallery__zoom" aria-hidden="true">
-                          <Maximize2 size={13} />
-                        </span>
-                      </button>
-                      {img.caption && <figcaption>{img.caption}</figcaption>}
-                    </figure>
-                  ))}
-                </div>
-              </section>
-            )}
-          </div>
-
-          <aside className="case__aside">
-            <div className="side-card">
-              <h3>SPECIFICATION</h3>
-              <dl>
-                {(project.highlights || []).map((h) => (
-                  <div key={h.label}>
-                    <dt>{h.label}</dt>
-                    <dd>{h.value}</dd>
-                  </div>
-                ))}
-                <div>
-                  <dt>Discipline</dt>
-                  <dd>{categoryLabels[project.category]}</dd>
-                </div>
-                <div>
-                  <dt>Year</dt>
-                  <dd>{project.year}</dd>
-                </div>
-                <div>
-                  <dt>Release</dt>
-                  <dd>{project.status}</dd>
-                </div>
-              </dl>
-            </div>
-
-            <div className="side-card">
-              <h3>ACCESS</h3>
-              <div className="side-card__links">
-                {project.links.map((l) => (
-                  <ExternalButton key={l.url} link={l} block />
-                ))}
-              </div>
-            </div>
-          </aside>
+          </section>
         </div>
 
         <nav className="pager" aria-label="More projects">
           <Link to={`/project/${prev.id}`} className="pager__card" onClick={() => sfx.load()}>
             <span className="pager__label">
-              <ArrowLeft size={13} /> PREV // CAT-{prev.index}
+              <ArrowLeft size={13} /> Previous
             </span>
             <span className="pager__title">{prev.title}</span>
           </Link>
           <Link to={`/project/${next.id}`} className="pager__card pager__card--next" onClick={() => sfx.load()}>
             <span className="pager__label">
-              NEXT // CAT-{next.index} <ArrowRight size={13} />
+              Next <ArrowRight size={13} />
             </span>
             <span className="pager__title">{next.title}</span>
           </Link>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowDownRight, ArrowUpRight, Gamepad2 } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Monitor } from 'lucide-react';
 import { profile } from '../data/profile';
 import { projects } from '../data/projects';
 import { useArcade } from '../context/arcade';
@@ -59,48 +59,42 @@ const Hero = () => {
     document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const playCabinet = () => {
+  const scrollToMonitor = () => {
     sfx.click();
-    setMode((cur) => (cur === 'play' ? 'cli' : 'play'));
-    if (window.innerWidth < 1024) {
-      document.getElementById('cabinet')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+    document.getElementById('monitor-stage')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
   return (
-    <section className="hero" aria-labelledby="hero-title">
-      <div className="container">
-        <div className="hero__rail">
-          <span>UNIT 00 // PORTFOLIO DECK</span>
-          <span>RAWALPINDI, PK · 33.5651° N</span>
-          <span className="hero__avail">
-            <i aria-hidden="true" /> OPEN TO ROLES
-          </span>
-        </div>
+    <>
+      <section className="hero" aria-labelledby="hero-title">
+        <div className="container">
+          <div className="hero__centered">
+            <p className="hero__status fade-up">
+              <span className="hero__status-dot" aria-hidden="true" />
+              <span>{profile.location}</span>
+              <span aria-hidden="true">·</span>
+              <span>Open to opportunities</span>
+            </p>
 
-        <div className="hero__grid">
-          <div className="hero__intro">
-            <h1 id="hero-title" className="hero__title fade-up">
-              Muhammad
-              <br />
-              <span className="hero__title-accent">Raffay Asif.</span>
+            <h1 id="hero-title" className="hero__title fade-up delay-1">
+              Muhammad <span className="hero__title-accent">Raffay Asif.</span>
             </h1>
 
-            <div className="hero__role-banner fade-up delay-1">
-              <p className="hero__role-primary">{profile.role}</p>
-              <p className="hero__role-live" aria-label={profile.roles.join(', ')}>
-                <span className="hero__role-prefix" aria-hidden="true">
-                  ▸
-                </span>
+            <div className="hero__role-line fade-up delay-1">
+              <span className="hero__role-main">{profile.role}</span>
+              <span className="hero__role-sep" aria-hidden="true">
+                /
+              </span>
+              <span className="hero__role-live" aria-label={profile.roles.join(', ')}>
                 <span aria-hidden="true">{role}</span>
                 <i className="type-caret" aria-hidden="true" />
-              </p>
+              </span>
             </div>
 
             <p className="hero__lead fade-up delay-2">
-              Computer Games Development student at Air University, Islamabad. I build stylized games in{' '}
-              <strong>Unity 6</strong>, <strong>Unreal Engine 5</strong>, and <strong>Godot 4</strong>, offline-first AI
-              tools that run locally on consumer hardware, and full-stack web platforms.
+              Studying Computer Games Development at Air University, Islamabad. I build stylized games in{' '}
+              <strong>Unity</strong>, <strong>Unreal Engine 5</strong>, and <strong>Godot 4</strong>, offline-first AI
+              tools, and full-stack web platforms.
             </p>
 
             <div className="hero__actions fade-up delay-2">
@@ -110,36 +104,12 @@ const Hero = () => {
                 onClick={exploreWork}
                 onMouseEnter={sfx.hover}
               >
-                Selected Work [{String(projects.length).padStart(2, '0')}] <ArrowDownRight size={16} />
+                Explore Work [{String(projects.length).padStart(2, '0')}] <ArrowDownRight size={16} />
               </button>
-              <button
-                type="button"
-                className="arcade-btn"
-                onClick={playCabinet}
-                onMouseEnter={sfx.hover}
-              >
-                <Gamepad2 size={16} /> {mode === 'play' ? 'Open Terminal' : 'Play Mini-Game'}
+              <button type="button" className="arcade-btn" onClick={scrollToMonitor} onMouseEnter={sfx.hover}>
+                <Monitor size={16} /> Interactive Monitor
               </button>
             </div>
-
-            <dl className="spec-strip fade-up delay-3">
-              <div>
-                <dt>ENGINES</dt>
-                <dd>Unity 6 · UE5 · Godot 4.8</dd>
-              </div>
-              <div>
-                <dt>AI &amp; WEB</dt>
-                <dd>Python · PyTorch · React · SQL</dd>
-              </div>
-              <div>
-                <dt>DEGREE</dt>
-                <dd>BS Games Dev — Air Univ.</dd>
-              </div>
-              <div>
-                <dt>LATEST SHIP</dt>
-                <dd>Riko AI v1.2.0 (Local LLM)</dd>
-              </div>
-            </dl>
 
             <div className="hero__socials fade-up delay-3">
               {socials.map(({ href, label, Icon }) => (
@@ -157,14 +127,46 @@ const Hero = () => {
                 </a>
               ))}
             </div>
+
+            <dl className="spec-strip spec-strip--wide fade-up delay-3">
+              <div>
+                <dt>ENGINES</dt>
+                <dd>Unity 6 · UE5 · Godot 4.8</dd>
+              </div>
+              <div>
+                <dt>AI &amp; WEB</dt>
+                <dd>Python · PyTorch · Next.js · React</dd>
+              </div>
+              <div>
+                <dt>EDUCATION</dt>
+                <dd>BS Games Dev — Air University</dd>
+              </div>
+              <div>
+                <dt>LATEST RELEASE</dt>
+                <dd>Riko AI v1.2.0 (Local LLM)</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section className="monitor-section" id="monitor-stage" aria-labelledby="monitor-title">
+        <div className="container">
+          <div className="monitor-section__head">
+            <h2 id="monitor-title" className="monitor-section__title">
+              Interactive Monitor
+            </h2>
+            <p className="monitor-section__lead">
+              Flip through featured releases, play a quick retro mini-game, or try the built-in terminal.
+            </p>
           </div>
 
-          <div className="hero__cabinet fade-up delay-2">
+          <div className="monitor-section__unit">
             <ArcadeCabinet mode={mode} onModeChange={setMode} />
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 };
 

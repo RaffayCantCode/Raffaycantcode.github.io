@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Volume2, VolumeX, Sun, Moon } from 'lucide-react';
+import { Menu, X, Volume2, VolumeX, Sun, Moon, Tv, Trophy } from 'lucide-react';
 import { profile } from '../data/profile';
 import { achievements, themes } from '../data/achievements';
 import { useArcade } from '../context/arcade';
@@ -8,8 +8,8 @@ import { sfx } from '../utils/soundEngine';
 
 const sections = [
   { id: 'projects', num: '01', label: 'Work' },
-  { id: 'experience', num: '02', label: 'Log' },
-  { id: 'skills', num: '03', label: 'Stack' },
+  { id: 'experience', num: '02', label: 'Experience' },
+  { id: 'skills', num: '03', label: 'Skills' },
   { id: 'contact', num: '04', label: 'Contact' },
 ];
 
@@ -17,39 +17,42 @@ const HudControls = ({ compact = false }) => {
   const { theme, cycleTheme, crtEnabled, toggleCrt, sfxEnabled, toggleSfx } = useArcade();
   const activeTheme = themes.find((t) => t.id === theme) || themes[0];
   const isDark = activeTheme.mode === 'dark';
+
   return (
     <div className={`hud-controls ${compact ? 'hud-controls--compact' : ''}`}>
       <button
         type="button"
-        className="hud-switch"
+        className="hud-pill"
         onClick={cycleTheme}
         aria-label={`Theme: ${activeTheme.label}. Switch to ${isDark ? 'Field Putty (Light)' : 'Matte Carbon (Dark)'}`}
-        title={`${activeTheme.label} — click to switch theme`}
+        title={`Switch theme (current: ${activeTheme.label})`}
       >
-        {isDark ? <Moon size={13} /> : <Sun size={13} />}
-        <span>{activeTheme.label}</span>
+        {isDark ? <Moon size={14} /> : <Sun size={14} />}
+        <span>{compact ? activeTheme.label : activeTheme.short}</span>
       </button>
+
       <button
         type="button"
-        className={`hud-switch ${crtEnabled ? 'is-on' : ''}`}
+        className={`hud-pill hud-pill--icon ${crtEnabled ? 'is-on' : ''}`}
         onClick={toggleCrt}
         aria-pressed={crtEnabled}
-        aria-label="Toggle CRT scanlines"
-        title="Toggle scanline overlay"
+        aria-label="Toggle subtle scanlines"
+        title={`Scanlines: ${crtEnabled ? 'On' : 'Off'}`}
       >
-        <span className="hud-switch__led" aria-hidden="true" />
-        <span>CRT</span>
+        <Tv size={14} />
+        {compact && <span>CRT</span>}
       </button>
+
       <button
         type="button"
-        className={`hud-switch ${sfxEnabled ? 'is-on' : ''}`}
+        className={`hud-pill hud-pill--icon ${sfxEnabled ? 'is-on' : ''}`}
         onClick={toggleSfx}
         aria-pressed={sfxEnabled}
         aria-label="Toggle sound effects"
-        title="Toggle mechanical & 8-bit sound effects"
+        title={`Sound effects: ${sfxEnabled ? 'On' : 'Off'}`}
       >
-        {sfxEnabled ? <Volume2 size={13} /> : <VolumeX size={13} />}
-        <span>SFX</span>
+        {sfxEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+        {compact && <span>SFX</span>}
       </button>
     </div>
   );
@@ -146,8 +149,7 @@ const Navbar = () => {
       <div className="container nav__inner">
         <Link to="/" className="nav__brand" aria-label={`${profile.shortName} — home`} onClick={onBrandClick}>
           <span className="nav__mark" aria-hidden="true" />
-          <span className="nav__name">M. RAFFAY ASIF</span>
-          <span className="nav__tag">[PK]</span>
+          <span className="nav__name">{profile.shortName}</span>
         </Link>
 
         <nav className="nav__links" aria-label="Primary">
@@ -157,16 +159,16 @@ const Navbar = () => {
         <div className="nav__right">
           <button
             type="button"
-            className="score-readout"
+            className="hud-pill hud-pill--trophy"
             onClick={() => {
               sfx.click();
               setTrophyOpen(true);
             }}
-            aria-label={`Score ${score}. ${unlocked.length} of ${achievements.length} milestones unlocked. Open log`}
-            title="Open arcade milestones & high score"
+            aria-label={`Score ${score}. ${unlocked.length} of ${achievements.length} milestones unlocked`}
+            title={`Milestones (${unlocked.length}/${achievements.length}) · ${score} pts`}
           >
-            <span className="score-readout__pts">{String(score).padStart(4, '0')} PTS</span>
-            <span className="score-readout__count">
+            <Trophy size={13} />
+            <span>
               {unlocked.length}/{achievements.length}
             </span>
           </button>
@@ -191,15 +193,11 @@ const Navbar = () => {
       </div>
 
       <div className="nav__mobile" aria-hidden={!open} inert={!open}>
-        <div className="nav__mobile-head">
-          <span>SYSTEM INDEX</span>
-          <span>REV 2.7</span>
-        </div>
         <div className="nav__mobile-links">
           {sections.map((s) => renderLink(s, active === s.id ? 'is-active' : undefined))}
         </div>
         <div className="nav__mobile-controls">
-          <p className="nav__mobile-sub">HARDWARE CONTROLS</p>
+          <p className="nav__mobile-sub">PREFERENCES</p>
           <HudControls compact />
         </div>
       </div>
