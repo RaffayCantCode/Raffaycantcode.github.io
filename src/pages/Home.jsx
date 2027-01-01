@@ -1,15 +1,20 @@
-import { Fragment, useEffect, useMemo, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import Hero from '../components/Hero';
 import ProjectCard from '../components/ProjectCard';
-import ProjectConnector from '../components/ProjectConnector';
 import ExperienceSection from '../components/ExperienceSection';
 import SkillsSection from '../components/SkillsSection';
-import { projects, categories } from '../data/projects';
+import { projects } from '../data/projects';
+import { useArcade } from '../context/arcade';
+import { sfx } from '../utils/soundEngine';
+
+const TOP_COUNT = 4;
 
 const Home = () => {
   const location = useLocation();
-  const [filter, setFilter] = useState('all');
+  const { unlock } = useArcade();
+  const topProjects = projects.slice(0, TOP_COUNT);
 
   useEffect(() => {
     if (!location.hash) return undefined;
@@ -20,62 +25,53 @@ const Home = () => {
     return () => clearTimeout(t);
   }, [location]);
 
-  const filtered = useMemo(
-    () => (filter === 'all' ? projects : projects.filter((p) => p.category === filter)),
-    [filter]
-  );
-
-  const counts = useMemo(() => {
-    const c = { all: projects.length };
-    projects.forEach((p) => {
-      c[p.category] = (c[p.category] || 0) + 1;
-    });
-    return c;
-  }, []);
-
-  const side = (i) => (i % 2 === 0 ? 'left' : 'right');
-
   return (
     <>
       <Hero />
 
       <section className="section" id="projects" aria-labelledby="projects-title">
         <div className="container">
-          <div className="section-head">
-            <div className="section-head__text">
-              <span className="eyebrow">Selected work</span>
-              <h2 id="projects-title" className="section-title">
-                Projects
-              </h2>
-              <p className="section-lead">
-                Games, web platforms, and tools — starting with my latest release.
-              </p>
+          <div className="sec-bar">
+            <div className="sec-bar__title-group">
+              <span className="sec-num" aria-hidden="true">
+                01
+              </span>
+              <div>
+                <h2 id="projects-title" className="section-title">
+                  Selected Work
+                </h2>
+                <p className="section-lead">
+                  Top {TOP_COUNT} featured builds across games, local-first AI, and full-stack web.
+                </p>
+                <p className="present-legend">
+                  <span className="present-dot" aria-hidden="true" /> <b>PRESENT</b> — currently in active development
+                </p>
+              </div>
             </div>
-            <div className="filters" role="tablist" aria-label="Filter projects">
-              {categories.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={filter === c.id}
-                  className={`filter ${filter === c.id ? 'is-active' : ''}`}
-                  onClick={() => setFilter(c.id)}
-                >
-                  {c.label} <span className="filter__count">{counts[c.id] || 0}</span>
-                </button>
-              ))}
-            </div>
+
+            <span className="sec-counter">
+              SHOWING <b>0{TOP_COUNT}</b> / {String(projects.length).padStart(2, '0')}
+            </span>
           </div>
 
-          <div className="project-trail" key={filter}>
-            {filtered.map((p, i) => (
-              <Fragment key={p.id}>
-                {i > 0 && (
-                  <ProjectConnector from={side(i - 1)} to={side(i)} label={p.index} />
-                )}
-                <ProjectCard project={p} reverse={i % 2 === 1} />
-              </Fragment>
+          <div className="cart-grid">
+            {topProjects.map((p, i) => (
+              <ProjectCard key={p.id} project={p} order={i} />
             ))}
+          </div>
+
+          <div className="projects-more">
+            <Link
+              to="/projects"
+              className="arcade-btn arcade-btn--primary projects-more__btn"
+              onClick={() => {
+                sfx.load();
+                unlock('COIN_OP');
+              }}
+              onMouseEnter={sfx.hover}
+            >
+              View All Projects [{String(projects.length).padStart(2, '0')}] <ArrowRight size={16} />
+            </Link>
           </div>
         </div>
       </section>

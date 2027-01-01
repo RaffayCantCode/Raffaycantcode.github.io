@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { linkIcon } from '../utils/linkIcon';
+import { sfx } from '../utils/soundEngine';
 
 /** External link button for a project link object */
 const ExternalButton = ({ link, size = '', block = false }) => (
@@ -7,10 +8,11 @@ const ExternalButton = ({ link, size = '', block = false }) => (
     href={link.url}
     target="_blank"
     rel="noreferrer"
-    className={`btn ${link.primary ? 'btn-primary' : 'btn-outline'} ${size}`}
-    style={block ? { width: '100%' } : undefined}
+    className={`arcade-btn ${link.primary ? 'arcade-btn--primary' : 'arcade-btn--ghost'} ${size} ${block ? 'arcade-btn--block' : ''}`}
+    onClick={sfx.click}
+    onMouseEnter={sfx.hover}
   >
-    {linkIcon(link.kind)} {link.text} <ArrowUpRight size={15} className="icon-shift-up" />
+    {linkIcon(link.kind)} {link.text} <ArrowUpRight size={15} />
   </a>
 );
 

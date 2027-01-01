@@ -1,52 +1,95 @@
+/* =========================================================
+   MUHAMMAD RAFFAY ASIF — INDUSTRIAL RETRO HARDWARE TOKENS
+   Two finishes only: Matte Carbon (Dark) & Field Putty (Light)
+   ========================================================= */
+
+:root,
+[data-theme='carbon'] {
+  --bg-paper: #131210;
+  --bg-surface: #1b1a17;
+  --bg-recess: #0d0c0b;
+
+  --bg-unit: #181715;
+  --bg-unit-hi: #23211e;
+  --bg-screen: #090908;
+  --unit-ink: #ece7dd;
+  --unit-muted: #8e887e;
+  --unit-rule: #302d28;
+
+  --ink-primary: #ece7dd;
+  --ink-secondary: #b5afa4;
+  --ink-muted: #7c766c;
+  --ink-on-accent: #131210;
+
+  --accent-primary: #ff5722;
+  --accent-primary-edge: #992c0a;
+  --accent-secondary: #45c48c;
+  --accent-secondary-edge: #1f6b4a;
+  --accent-tertiary: #e3a836;
+  --accent-tertiary-edge: #7d5913;
+
+  --screen-accent: #ff6b35;
+  --screen-cyan: #5ce0a8;
+  --screen-warn: #f0b429;
+  --screen-bad: #ff5436;
+
+  --rule: #34312c;
+  --rule-strong: rgba(236, 231, 221, 0.26);
+  --rule-soft: rgba(236, 231, 221, 0.11);
+  --shadow-hard: #050504;
+}
+
+[data-theme='field'] {
+  --bg-paper: #e8e3d9;
+  --bg-surface: #f1ede4;
+  --bg-recess: #ddd7ca;
+
+  /* Recessed PVM monitor & screen wells stay dark matte carbon */
+  --bg-unit: #171614;
+  --bg-unit-hi: #23211e;
+  --bg-screen: #0c0c0b;
+  --unit-ink: #ede8df;
+  --unit-muted: #969086;
+  --unit-rule: #2e2b27;
+
+  --ink-primary: #161514;
+  --ink-secondary: #43403b;
+  --ink-muted: #726d64;
+  --ink-on-accent: #faf7f0;
+
+  --accent-primary: #df4618;
+  --accent-primary-edge: #8f290a;
+  --accent-secondary: #1e7859;
+  --accent-secondary-edge: #114734;
+  --accent-tertiary: #b57912;
+  --accent-tertiary-edge: #6e4808;
+
+  --screen-accent: #ff6b35;
+  --screen-cyan: #5ce0a8;
+  --screen-warn: #f0b429;
+  --screen-bad: #ff5436;
+
+  --rule: #161514;
+  --rule-strong: rgba(22, 21, 20, 0.34);
+  --rule-soft: rgba(22, 21, 20, 0.14);
+  --shadow-hard: #161514;
+}
+
 :root {
-  /* Core Palette (user-specified) */
-  --mist: #E4EEEA;
-  --sage: #A9CDB8;
-  --teal: #3E8E7E;
-  --pine: #123B36;
+  --font-display: 'Archivo', system-ui, -apple-system, sans-serif;
+  --font-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-pixel: 'Silkscreen', 'IBM Plex Mono', monospace;
 
-  /* Derived Surfaces & Tints (strictly harmonized to the 4 palette stops) */
-  --bg-base: var(--mist);
-  --bg-surface: #EDF4F1;
-  --bg-surface-alt: #D8E6DF;
-  --bg-dark: var(--pine);
-  --bg-dark-card: #174640;
+  --container-max: 1220px;
+  --nav-h: 58px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --bevel: 3px;
 
-  /* Text */
-  --ink: var(--pine);
-  --ink-secondary: #2F5953;
-  --ink-muted: #527972;
-
-  --on-dark: var(--mist);
-  --on-dark-secondary: #C5DDD2;
-  --on-dark-muted: var(--sage);
-
-  /* Borders */
-  --line: rgba(18, 59, 54, 0.14);
-  --line-strong: rgba(18, 59, 54, 0.28);
-  --line-on-dark: rgba(228, 238, 234, 0.16);
-  --line-on-dark-strong: rgba(169, 205, 184, 0.35);
-
-  /* Dotted Path */
-  --dot-idle: var(--sage);
-  --dot-active: var(--teal);
-
-  /* Typography */
-  --font-display: 'Space Grotesk', system-ui, sans-serif;
-  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-
-  /* Layout */
-  --container-max: 1120px;
-  --nav-h: 72px;
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-pill: 9999px;
-
-  /* Motion */
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --fast: 180ms;
-  --base: 300ms;
-  --reveal: 650ms;
+  --ease: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --fast: 90ms;
+  --base: 200ms;
+  --reveal: 420ms;
 }
